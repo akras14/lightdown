@@ -138,7 +138,7 @@ final class PreviewWebView: WKWebView {
     /// something it can show. Both reported by the page.
     var viewerOpen = false
     var viewerTargetAvailable = false
-    /// Where the viewer's Copy button puts the image (a private one in the checks).
+    /// Where the viewer's and code blocks' Copy buttons put what they copy (a private one in the checks).
     var copyPasteboard = NSPasteboard.general
 
     /// Pinching zooms the viewer while it's open, and the whole preview otherwise.
@@ -190,6 +190,12 @@ final class PreviewWebView: WKWebView {
                 self.evaluateJavaScript("ldViewerEndCapture(\(copied))")
             }
         }
+    }
+
+    /// A code block's text, from its Copy button (code.js).
+    func copyCode(_ text: String) -> Bool {
+        copyPasteboard.declareTypes([.string], owner: nil)
+        return copyPasteboard.setString(text, forType: .string)
     }
 
     /// PNG for most apps, TIFF for the ones that prefer it.
@@ -596,6 +602,10 @@ final class EditorSplitViewController: NSSplitViewController, NSTextViewDelegate
             webView.viewerOpen = body["open"] as? Bool ?? false
         case "viewerCopy":
             webView.copyViewerImage()
+        case "copyCode":
+            if let text = body["text"] as? String {
+                webView.evaluateJavaScript("ldCodeCopied(\(webView.copyCode(text)))")
+            }
         case "viewerTarget":
             webView.viewerTargetAvailable = body["available"] as? Bool ?? false
         default:

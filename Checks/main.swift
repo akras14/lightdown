@@ -31,6 +31,7 @@ MainActor.assumeIsolated {
     layoutChecks(t)
     undoChecks(t)
     viewerChecks(t)
+    codeCopyChecks(t)
     moveChecks(t)
     tabShortcutChecks(t)
     commandPaletteChecks(t)

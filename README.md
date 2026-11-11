@@ -29,7 +29,7 @@ A minimal, native Markdown editor for macOS: an editor on the left and a live pr
 - **GitHub-style Markdown** via [cmark-gfm](https://github.com/swiftlang/swift-cmark): tables, task lists, strikethrough, footnotes, autolinks.
 - **Front matter.** A YAML block between `---` lines at the top of a file (Jekyll, Hugo, Claude skills) shows as a compact key/value panel instead of a rule and a heading.
 - **Heading links.** Headings get GitHub-style IDs, so `[see setup](#setup)` jumps to them.
-- **Mermaid diagrams** in fenced ` ```mermaid ` blocks, and syntax colouring for code.
+- **Mermaid diagrams** in fenced ` ```mermaid ` blocks, and syntax colouring for code. Hover a code block and click the button in its top-right corner to copy the code.
 - **Zoom viewer.** Click a diagram or image, or the ⤢ button that appears when you hover a table (or right-click > Open in Viewer), to see it full-window. Checkboxes in a table still work there. Zoom with the toolbar, a pinch or ⌘-scroll, drag to pan, and press Esc to close. **Copy** puts it on the clipboard as a PNG at its actual size, whatever the zoom, ready to paste into Slack, slides or a doc.
 - **Collapsible sections.** Hover a heading and click the arrow to its left to hide its section, sub-sections included. View → Collapse All Sections (⌥⇧⌘←) leaves only the top-level headings, and Expand All Sections (⌥⇧⌘→) shows everything again. Sections stay collapsed while you type, and finding text in the editor opens the section that holds the match.
 - **Two-way scroll sync by source line.** Scrolling either pane keeps the same content at the top of the other, even past images and long code blocks.
@@ -124,6 +124,7 @@ pass its name: `LOCAL_SIGN_NAME="My Cert" ./build.sh`.
 | `Resources/preview.html`, `preview.css` | Preview page: rendering, scroll sync, checkbox clicks, styles |
 | `Resources/headings.js` | Heading IDs, shared by the preview and HTML export |
 | `Resources/viewer.js` | Zoom viewer for diagrams, images and tables in the preview |
+| `Resources/code.js` | Copy buttons on code blocks in the preview |
 | `scripts/make-icon.swift` | Builds `AppIcon.icns` from `icon-source.jpg` |
 
 To change the icon, replace `icon-source.jpg` and run `swift scripts/make-icon.swift icon-source.jpg`.

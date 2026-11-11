@@ -185,6 +185,7 @@ print(Greeting(name: "Lightdown").message())
 - [ ] The diagram, code colours, table alignment and blockquote all look right
 - [ ] Hover the table above: a ⤢ button appears in its corner; click it to open the table in the viewer, then press Esc
 - [ ] Open the habit table in section 6 the same way and tick a box in the viewer: it ticks in the source too
+- [ ] Hover the Swift code block above: a copy button appears in its top-right corner; click it, it shows a ✓, and pasting gives the code exactly as written
 - [ ] Clicking an external link opens it in your browser
 
 ## 11. Word count

@@ -95,6 +95,20 @@ html.ld-viewer-open { overflow: hidden; }
 }
 .ld-table:hover .ld-table-expand, .ld-table-expand:focus-visible { opacity: 1; }
 @media print { .ld-table-expand { display: none; } }
+/* Code blocks (code.js): a copy button in the corner, shown on hover. */
+.ld-code { position: relative; margin: 0 0 1em; }
+.ld-code > pre { margin: 0; }
+.ld-code-copy {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted);
+  cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.ld-code-copy:hover { color: var(--fg); }
+.ld-code:hover .ld-code-copy, .ld-code-copy[data-state] { opacity: 1; }
+.ld-code-copy[data-state=copied] { color: #1a7f37; }
+.ld-code-copy[data-state=failed] { color: #d1242f; }
+@media print { .ld-code-copy { display: none; } }
 #ld-viewer {
   position: fixed; inset: 0; z-index: 10; overflow: hidden;
   background: var(--bg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
