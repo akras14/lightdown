@@ -84,6 +84,31 @@ func previewChecks(_ t: Checker) {
         }
     }
 
+    t.group("nested list guide lines") {
+        let h = DocumentHarness("- [ ] Top\n  - [ ] T-shirts\n  - [ ] Hoodie\n- [ ] Bottom\n\n* a\n  * b\n\n1. one\n   1. two\n")
+        defer { h.close() }
+        t.expect(h.waitForPreview(), true, "preview loaded")
+        // Guide x vs parent box centre, child box left vs parent text column (li left + padding), and
+        // each nested list's guide width.
+        let m = evaluate("""
+            (() => { const box = document.querySelector('#content li > input[type=checkbox]');
+              const parent = box.parentElement, nested = parent.querySelector(':scope > ul');
+              const child = nested.querySelector('input[type=checkbox]');
+              const s = getComputedStyle(nested), b = box.getBoundingClientRect();
+              const guide = nested.getBoundingClientRect().left + parseFloat(s.borderLeftWidth) / 2;
+              const column = parent.getBoundingClientRect().left + parseFloat(getComputedStyle(parent).paddingLeft);
+              const widths = [...document.querySelectorAll('#content li > :is(ul, ol)')]
+                .map(l => parseFloat(getComputedStyle(l).borderLeftWidth));
+              return [guide - (b.left + b.width / 2), child.getBoundingClientRect().left - column, ...widths]; })()
+            """, in: h.webView) as? [Double]
+        t.expect(m?.count, 5, "measured")
+        if let m, m.count == 5 {
+            t.expect(abs(m[0]) < 1, true, "guide under the parent's box (off by \(m[0]))")
+            t.expect(abs(m[1]) < 0.5, true, "child boxes stay on the parent's text column (off by \(m[1]))")
+            t.expect(Array(m[2...]), [1, 1, 1], "tasks, bullets and numbers all get a guide")
+        }
+    }
+
     t.group("clicking bare checkboxes") {
         let h = DocumentHarness("# Today\n\n[ ] a\n[x] b\n")
         defer { h.close() }

@@ -31,7 +31,13 @@ li > ul, li > ol { margin: 0; }
    lines, later paragraphs and nested items line up with the item's text, not the checkbox. */
 ul:has(> li > input[type=checkbox]) { padding-left: 0; }
 li:has(> input[type=checkbox]) { list-style: none; padding-left: 1.3em; }
-li:has(> input[type=checkbox]) > ul:has(> li > input[type=checkbox]) { padding-left: 0; }
+/* Nested lists: a guide line down from the parent's marker. The list moves left by .92em (to the
+   centre of the parent's box) and pads back by the same, so its items stay where they were. */
+li > :is(ul, ol) {
+  margin-left: calc(-.92em - .5px); padding-left: calc(2.92em - .5px);
+  border-left: 1px solid var(--border);
+}
+li > ul:has(> li > input[type=checkbox]) { padding-left: calc(.92em - .5px); }
 /* Loose task lists (blank lines between items) wrap the text in <p>: keep the first one on the
    checkbox's line. */
 li > input[type=checkbox] + p { display: inline; }
