@@ -4,6 +4,24 @@
 // id, so they stay collapsed when ldRender replaces the content while you type. Uses ldPost from
 // preview.html.
 const ldCollapsed = new Set();
+// List items with nested items fold the same way. They have no id, so they're kept by their own
+// text (without their nested items), numbered when several items share it.
+const ldCollapsedItems = new Set();
+
+function ldFoldableItems(container) {
+  return [...container.querySelectorAll('li')].filter(li => li.querySelector(':scope > :is(ul, ol)'));
+}
+
+function ldItemKeys(items) {
+  const seen = new Map();
+  return items.map(li => {
+    const text = [...li.childNodes].filter(n => !/^(UL|OL|BUTTON)$/.test(n.nodeName))
+      .map(n => n.textContent).join('').trim();
+    const n = (seen.get(text) || 0) + 1;
+    seen.set(text, n);
+    return n > 1 ? `${text}\u0000${n}` : text;
+  });
+}
 
 function ldHeadingLevel(el) {
   const m = /^H([1-6])$/.exec(el.tagName);
@@ -20,6 +38,14 @@ function ldSectionsAddToggles(container) {
     button.tabIndex = -1;
     h.prepend(button);
   }
+  const items = ldFoldableItems(container), keys = ldItemKeys(items);
+  items.forEach((li, i) => {
+    li.dataset.ldFold = keys[i];
+    const button = document.createElement('button');
+    button.className = 'ld-fold';
+    button.tabIndex = -1;
+    li.prepend(button);
+  });
   ldSectionsApply();
 }
 
@@ -38,22 +64,32 @@ function ldSectionsApply() {
       stack.push({ level, collapsed });
     }
   }
+  for (const li of document.querySelectorAll('#content li[data-ld-fold]')) {
+    const collapsed = ldCollapsedItems.has(li.dataset.ldFold);
+    li.classList.toggle('ld-collapsed', collapsed);
+    li.querySelector(':scope > .ld-fold').title = collapsed ? 'Expand' : 'Collapse';
+  }
   ldAnchors = null; // scroll sync re-measures
-  ldPost({ type: 'sections', collapsed: ldCollapsed.size });
+  ldPost({ type: 'sections', collapsed: ldCollapsed.size + document.querySelectorAll('#content li.ld-collapsed').length });
 }
 
 function ldToggleSection(h) {
-  if (!ldCollapsed.delete(h.id)) ldCollapsed.add(h.id);
+  if (h.tagName === 'LI') {
+    const key = h.dataset.ldFold;
+    if (!ldCollapsedItems.delete(key)) ldCollapsedItems.add(key);
+  } else if (!ldCollapsed.delete(h.id)) ldCollapsed.add(h.id);
   ldSectionsApply();
 }
 
 function ldCollapseAll() {
   for (const el of document.getElementById('content').children) if (ldHeadingLevel(el)) ldCollapsed.add(el.id);
+  for (const li of document.querySelectorAll('#content li[data-ld-fold]')) ldCollapsedItems.add(li.dataset.ldFold);
   ldSectionsApply();
 }
 
 function ldExpandAll() {
   ldCollapsed.clear();
+  ldCollapsedItems.clear();
   ldSectionsApply();
 }
 
@@ -71,6 +107,11 @@ function ldRevealLine(line) {
   }
   let changed = false;
   for (const s of stack) if (s.start < line && ldCollapsed.delete(s.id)) changed = true;
+  // Items whose nested items hold the line.
+  for (const li of document.querySelectorAll('#content li.ld-collapsed')) {
+    const m = /^(\d+):\d+-(\d+):/.exec(li.querySelector(':scope > :is(ul, ol)').dataset.sourcepos || '');
+    if (m && +m[1] <= line && line <= +m[2] && ldCollapsedItems.delete(li.dataset.ldFold)) changed = true;
+  }
   if (changed) ldSectionsApply();
 }
 

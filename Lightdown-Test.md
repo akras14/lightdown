@@ -273,6 +273,9 @@ echo "- [ ] Added from Terminal at $(date +%H:%M:%S)" >> Lightdown-Test.md
 - [ ] Collapse this section, then type in the editor somewhere else: it stays collapsed
 - [ ] View → Collapse All Sections (⌥⇧⌘←) leaves only the top heading; View → Expand All Sections (⌥⇧⌘→) shows everything
 - [ ] Collapse section 16, then find "blank document" in the editor (⌘F, Return): once the match in section 16 is selected, the section opens in the preview
+- [ ] Hover this item in the preview: a ⌄ appears left of its checkbox; clicking it hides the items under it, and a line runs beside them while they show
+  - [ ] Folded away with its parent
+  - [ ] Find "folded away" in the editor while the parent is collapsed: the item opens again
 
 ## 18. Command palette
 

@@ -157,6 +157,14 @@ html.ld-viewer-open { overflow: hidden; }
   transform: rotate(45deg); transition: transform .15s;
 }
 .ld-collapsed > .ld-fold::before { transform: rotate(-45deg); margin: 0 0 0 -3px; }
+/* List items with nested items: the chevron sits left of the checkbox or bullet, shown while
+   hovering the item's own line (not its nested items). */
+#content li[data-ld-fold] { position: relative; }
+li > .ld-fold { left: -22px; height: 1.5em; }
+li:not(:has(> input[type=checkbox])) > .ld-fold { left: calc(-1.2em - 20px); }
+ol > li:not(:has(> input[type=checkbox])) > .ld-fold { left: calc(-2em - 18px); }
+li.ld-collapsed > :is(ul, ol) { display: none; }
+li[data-ld-fold]:hover:not(:has(> :is(ul, ol):hover)) > .ld-fold, li.ld-collapsed > .ld-fold { opacity: 1; }
 .ld-fold:hover { background: var(--code-bg); color: var(--fg); }
 :is(h1, h2, h3, h4, h5, h6):hover > .ld-fold, .ld-collapsed > .ld-fold { opacity: 1; }
 .ld-folded { display: none !important; }

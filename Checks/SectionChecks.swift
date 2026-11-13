@@ -137,4 +137,89 @@ func sectionChecks(_ t: Checker) {
         t.expect(waitUntil { visible(h) == ["Title", "intro needle", "Alpha", "alpha body needle", "Alpha child", "child body", "diagram", "Beta", "beta body"] },
                  true, "Alpha opened (\(visible(h)))")
     }
+
+    // Issue: fold the nested items under a list item, like a section under a heading.
+    let list = """
+    # Packing
+
+    - [ ] Top
+      - [ ] T-shirts
+      - [ ] Hoodie
+        - [ ] zip needle
+    - [ ] Bottom
+      - [ ] Jeans
+
+    * plain
+      1. numbered child
+    """
+    /// The visible list items, by their own text (without their nested lists).
+    func items(_ h: DocumentHarness) -> [String] {
+        evaluate("""
+            [...document.querySelectorAll('#content li')].filter(li => li.getClientRects().length > 0)
+              .map(li => [...li.childNodes].filter(n => !/^(UL|OL)$/.test(n.nodeName)).map(n => n.textContent).join('').trim())
+            """, in: h.webView) as? [String] ?? []
+    }
+    func toggleItem(_ h: DocumentHarness, _ text: String) {
+        _ = evaluate("""
+            [...document.querySelectorAll('#content li > .ld-fold')]
+              .find(b => b.parentElement.textContent.trim().startsWith('\(text)')).click(); 0
+            """, in: h.webView)
+    }
+    let allItems = ["Top", "T-shirts", "Hoodie", "zip needle", "Bottom", "Jeans", "plain", "numbered child"]
+
+    t.group("collapse a list item") {
+        let h = DocumentHarness(list)
+        defer { h.close() }
+        t.expect(h.waitForPreviewSettled(), true, "preview loaded")
+        t.expect(evaluate("document.querySelectorAll('#content li > .ld-fold').length", in: h.webView) as? Int, 4,
+                 "every item with nested items has a toggle")
+        t.expect(items(h), allItems, "all expanded at first")
+
+        toggleItem(h, "Top")
+        t.expect(waitUntil { items(h) == ["Top", "Bottom", "Jeans", "plain", "numbered child"] }, true, "Top hides its items (\(items(h)))")
+        toggleItem(h, "Top")
+        t.expect(waitUntil { items(h) == allItems }, true, "and shows them again (\(items(h)))")
+
+        toggleItem(h, "Hoodie")
+        toggleItem(h, "Top")
+        toggleItem(h, "Top")
+        t.expect(waitUntil { items(h) == ["Top", "T-shirts", "Hoodie", "Bottom", "Jeans", "plain", "numbered child"] }, true,
+                 "a collapsed child stays collapsed when its parent opens (\(items(h)))")
+        toggleItem(h, "plain")
+        t.expect(waitUntil { items(h).last == "plain" }, true, "bullets with a numbered child fold too (\(items(h)))")
+        t.expect(h.text, list, "folding doesn't touch the text or the checkboxes")
+    }
+
+    t.group("collapsed list items survive editing") {
+        let h = DocumentHarness(list)
+        defer { h.close() }
+        t.expect(h.waitForPreviewSettled(), true, "preview loaded")
+        toggleItem(h, "Top")
+        t.expect(waitUntil { items(h).count == 5 }, true, "collapsed")
+        let tv = h.editor.textView!
+        tv.insertText("intro\n\n", replacementRange: NSRange(location: (tv.string as NSString).range(of: "- [ ] Top").location, length: 0))
+        tv.insertText(" typed", replacementRange: NSRange(location: (tv.string as NSString).range(of: "T-shirts").upperBound, length: 0))
+        t.expect(waitUntil {
+            evaluate("document.getElementById('content').textContent.includes('T-shirts typed')", in: h.webView) as? Bool == true
+        }, true, "preview re-rendered")
+        t.expect(items(h), ["Top", "Bottom", "Jeans", "plain", "numbered child"], "still collapsed after the re-render")
+    }
+
+    t.group("expand all and find open list items") {
+        let h = DocumentHarness(list)
+        defer { h.close() }
+        t.expect(h.waitForPreviewSettled(), true, "preview loaded")
+        toggleItem(h, "Top")
+        t.expect(waitUntil { h.editor.validateMenuItem(NSMenuItem(title: "", action: #selector(EditorSplitViewController.expandAllSections(_:)), keyEquivalent: "")) },
+                 true, "Expand All enabled by a collapsed item")
+        h.editor.expandAllSections(nil)
+        t.expect(waitUntil { items(h) == allItems }, true, "Expand All opens items (\(items(h)))")
+
+        toggleItem(h, "Hoodie")
+        toggleItem(h, "Top")
+        t.expect(waitUntil { items(h).count == 5 }, true, "collapsed")
+        let tv = h.editor.textView!
+        tv.setSelectedRange((tv.string as NSString).range(of: "zip needle"))
+        t.expect(waitUntil { items(h) == allItems }, true, "selecting hidden text opens the items around it (\(items(h)))")
+    }
 }
