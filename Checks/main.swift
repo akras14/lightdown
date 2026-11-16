@@ -11,6 +11,7 @@ MainActor.assumeIsolated {
     }
     let t = Checker()
     todoListChecks(t)
+    deleteLineChecks(t)
     listMoveChecks(t)
     reloadChecks(t)
     formattingChecks(t)

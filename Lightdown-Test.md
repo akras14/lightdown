@@ -106,6 +106,7 @@ Water the plants
 - [ ] "Child B" moves past "Child A" but never leaves "Parent"
 - [ ] In the numbered list, moving keeps the numbers 1, 2, 3 in order
 - [ ] In this paragraph (not a list), ⇧⌘↑ still selects to the top of the document
+- [ ] Cursor on "Last": **⇧⌘K** deletes the line (Edit → Delete Line) and the cursor lands at the end of "Child B"; ⌘Z brings it back
 
 Practice list:
 

@@ -153,6 +153,7 @@ enum MainMenu {
         menu.addItem(item("Paste", #selector(NSText.paste(_:)), "v"))
         menu.addItem(item("Paste and Match Style", #selector(NSTextView.pasteAsPlainText(_:)), "v", [.command, .option, .shift]))
         menu.addItem(item("Select All", #selector(NSText.selectAll(_:)), "a"))
+        menu.addItem(item("Delete Line", #selector(EditorTextView.deleteLine(_:)), "k", [.command, .shift]))
         menu.addItem(.separator())
 
         let find = NSMenu(title: "Find")
