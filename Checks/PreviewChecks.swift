@@ -61,7 +61,7 @@ func previewChecks(_ t: Checker) {
     }
 
     t.group("list spacing") {
-        let h = DocumentHarness("[ ] Brother\n[ ] Brother\n\n* test\n* Test\n\n- [ ] Dude\n- [ ] Sweet\n\n1. one\n2. two\n")
+        let h = DocumentHarness("[ ] Brother\n[ ] Brother\n\n* test\n* Test\n\n- [ ] Dude\n- [ ] Sweet\n\n1. one\n2. two\n\n<!-- -->\n\n- [ ] Loose\n\n- [ ] Items\n")
         defer { h.close() }
         t.expect(h.waitForPreview(), true, "preview loaded")
         // Row pitch of bare lines, bullets, tasks and numbers, then the box-to-text gap for bare lines and tasks.
@@ -73,14 +73,14 @@ func previewChecks(_ t: Checker) {
               const gap = el => text(el) - el.getBoundingClientRect().right;
               const top = el => el.getBoundingClientRect().top;
               return [top(b[1]) - top(b[0]), top(li[1]) - top(li[0]), top(b[3]) - top(b[2]), top(li[5]) - top(li[4]),
-                      gap(b[0]), gap(b[2])]; })()
+                      top(b[5]) - top(b[4]), gap(b[0]), gap(b[2])]; })()
             """, in: h.webView) as? [Double]
         t.expect(m != nil, true, "measured")
         if let m {
-            for (i, name) in ["bare lines", "bullets", "tasks", "numbers"].enumerated() {
+            for (i, name) in ["bare lines", "bullets", "tasks", "numbers", "loose tasks"].enumerated() {
                 t.expect(abs(m[i] - 24) < 0.5, true, "\(name) one line apart (\(m[i]))")
             }
-            t.expect(abs(m[4] - m[5]) < 1, true, "same gap after the box (bare \(m[4]), task \(m[5]))")
+            t.expect(abs(m[5] - m[6]) < 1, true, "same gap after the box (bare \(m[5]), task \(m[6]))")
         }
     }
 

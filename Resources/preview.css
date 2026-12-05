@@ -39,10 +39,9 @@ li > :is(ul, ol) {
 }
 li > ul:has(> li > input[type=checkbox]) { padding-left: calc(.92em - .5px); }
 /* Loose task lists (blank lines between items) wrap the text in <p>: keep the first one on the
-   checkbox's line. */
+   checkbox's line, and the items one line apart, like a tight list. */
 li > input[type=checkbox] + p { display: inline; }
 li > input[type=checkbox] + p + * { margin-top: .5em; }
-li:has(> input[type=checkbox] + p) + li { margin-top: .6em; }
 li > input[type=checkbox], td > input[type=checkbox], th > input[type=checkbox], p > input[type=checkbox] {
   -webkit-appearance: none; appearance: none;
   /* Form controls default to their own smaller font; inherit so these em sizes match the text. */
